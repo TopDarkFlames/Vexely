@@ -42,10 +42,11 @@ Fonte: `docs/PLANO.md` (seção 6, ordem do MVP), com o ajuste aprovado pelo usu
 
 Objetivo: o Vexely roda em Windows, Linux e macOS, não só no PC de desenvolvimento. A ordem das builds 1 a 6 não muda.
 
-- [ ] **7. Empacotamento e distribuição**
-  - electron-builder para gerar instaladores de Windows, Linux e macOS.
-  - Decidir o canal de distribuição (GitHub Releases é o padrão proposto).
-  - Assinatura de macOS (conta Apple Developer) e aviso do SmartScreen no Windows, conforme `docs/PLANO.md`.
+- [ ] **7. Distribuição por instaladores (electron-builder, publicado na aba Releases)**
+  - Ordem: **Linux primeiro** (AppImage), depois **Windows**, por último **macOS**.
+  - Linux: gerar o AppImage com electron-builder e anexá-lo à Release.
+  - Windows: gerar o instalador depois que o Linux estiver publicado. Aviso do SmartScreen fica registrado como risco, sem certificado.
+  - macOS: por último e sem assinatura até haver conta Apple Developer (US$ 99/ano). Sem assinatura, o usuário precisa liberar o app manualmente.
 - [ ] **8. Testes em Windows e macOS**
   - Rodar os testes Electron também em Windows e macOS, não só no Linux.
   - Hoje os testes usam `SHELL=/bin/sh` e caminhos de Linux.
@@ -55,9 +56,11 @@ Objetivo: o Vexely roda em Windows, Linux e macOS, não só no PC de desenvolvim
 - [ ] **10. Recompilação do node-pty por plataforma**
   - `@electron/rebuild` e o script `postinstall` precisam funcionar em cada sistema.
   - Confirmar que o `node-pty` compila no Windows e no macOS com a versão atual do Electron.
-- [ ] **11. CI no GitHub Actions**
+- [ ] **11. CI no GitHub Actions (publica na aba Releases)**
   - Rodar os testes em `ubuntu-latest`, `windows-latest` e `macos-latest` a cada push na branch de build.
-  - Gerar artefatos de instalador como parte da CI, depois do item 7.
+  - Ordem igual à do item 7: primeiro job de Linux que gera o AppImage e publica na Release; Windows e macOS entram depois, cada um com seu job.
+  - A Release só é criada numa tag de versão (ex.: `build-N`), não a cada push.
+  - macOS sem assinatura até haver conta Apple Developer.
 
 ## Fora do MVP
 
