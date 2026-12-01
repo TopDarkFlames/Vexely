@@ -16,14 +16,17 @@ const rfStyle = read('node_modules/@xyflow/react/dist/style.css')
 const rfPkg = JSON.parse(read('node_modules/@xyflow/react/package.json'))
 const rfControls = read('node_modules/@xyflow/react/dist/esm/index.mjs')
 
-test('Board renderiza sem nós e sem arestas', () => {
-  assert.match(board, /nodes=\{\[\]\}/)
-  assert.match(board, /edges=\{\[\]\}/)
-})
-
-test('Board não usa estado nem props (nada a receber)', () => {
-  assert.match(board, /export function Board\(\)\s*\{/)
-  assert.doesNotMatch(board, /useState|useReducer|useEffect/)
+// Build 2: nós vêm do useNodesState; arrays e nodeTypes ficam fora do componente.
+test('Board começa sem nós e sem arestas, com arrays fora do componente', () => {
+  const fn = board.indexOf('export function Board')
+  for (const decl of [/const initialNodes: \w+\[\] = \[\]/, /const edges: Edge\[\] = \[\]/, /const nodeTypes: NodeTypes = /]) {
+    const m = board.match(decl)
+    assert.ok(m, `ausente: ${decl}`)
+    assert.ok(m.index < fn, `${decl} está dentro do componente`)
+  }
+  assert.match(board, /useNodesState\(initialNodes\)/)
+  assert.match(board, /edges=\{edges\}/)
+  assert.doesNotMatch(board, /nodes=\{\[\]\}|edges=\{\[\]\}/)
 })
 
 test('minZoom é 0.1', () => {
@@ -55,10 +58,9 @@ test('versão do @xyflow/react instalada bate com o package.json', () => {
   assert.equal(rfPkg.version.split('.')[0], '12')
 })
 
-test('main.tsx renderiza só o Board e importa o CSS do React Flow', () => {
+test('main.tsx renderiza o Board dentro do ErrorBoundary e importa o CSS do React Flow', () => {
   assert.match(main, /import '@xyflow\/react\/dist\/style\.css'/)
-  assert.match(main, /render\(<Board \/>\)/)
-  assert.doesNotMatch(main, /Terminal/)
+  assert.match(main, /render\(\s*<ErrorBoundary>\s*<Board \/>\s*<\/ErrorBoundary>\s*\)/)
 })
 
 test('altura: html/body/#root em 100% e wrapper do React Flow em 100%', () => {
@@ -70,13 +72,19 @@ test('fundo escuro: body tem cor de fundo explícita', () => {
   assert.match(css, /background: #0f1115/)
 })
 
-test('edge: nodes/edges inline criam arrays novos a cada render (sem estado, sem efeito hoje)', () => {
-  // Board não tem estado, então não re-renderiza sozinho. Quando houver estado,
-  // trocar por constantes fora do componente para não reiniciar o layout.
-  assert.match(board, /nodes=\{\[\]\}/)
+test('Terminal.tsx está em uso pelo TerminalNode (não é código morto)', () => {
+  assert.match(read('src/renderer/src/nodes/TerminalNode.tsx'), /import \{ Terminal \} from '\.\.\/Terminal'/)
+  assert.match(board, /terminal: TerminalNode/)
 })
 
-test('edge: Terminal.tsx não é importado (código morto nesta build)', () => {
-  assert.doesNotMatch(board, /Terminal/)
-  assert.doesNotMatch(main, /Terminal/)
+test('roda passa pelo encaixe em 1 (snapToOne) só em evento de roda', () => {
+  assert.match(board, /onMove=\{onMove\}/)
+  assert.match(board, /event\?\.type === 'wheel' \? snapToOne\(/)
+})
+
+test('dependências @xterm/* no package.json são todas importadas no código', () => {
+  const pkg = JSON.parse(read('package.json'))
+  const term = read('src/renderer/src/Terminal.tsx') + main
+  for (const dep of Object.keys(pkg.dependencies).filter((d) => d.startsWith('@xterm/')))
+    assert.ok(term.includes(`'${dep}`), `${dep} sem uso`)
 })
