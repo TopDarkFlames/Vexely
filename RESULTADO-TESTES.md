@@ -42,8 +42,10 @@ Pendências conhecidas (já no HANDOFF):
 3. **Baixa:** o bug de tela preta do "+ Terminal" sem `window.vexely` no navegador foi corrigido no código (`Terminal.tsx:22` e `ErrorBoundary.tsx`), mas não foi reconfirmado no navegador nesta rodada.
 4. **Baixa:** falha intermitente de "close" sem crash no `electron-sandbox` antes da correção final (citada no HANDOFF). Nas três execuções desta rodada não ocorreu.
 
-## Não testado nesta rodada (depende do usuário)
-- Teste manual de mouse e teclado no Electron com o zsh real (p10k), conforme o roteiro da build 1.
+## Teste manual (mouse e teclado reais)
+- Usuário, mouse e teclado reais: aprovado (roteiro de 7 passos: criar dois terminais, digitar em cada um, arrastar, fechar um pelo ×, zoom até 0.1 e voltar a 1, fechar a janela sem processo sobrando).
+
+## Não testado nesta rodada
 - Plataformas Windows e macOS (fora do escopo desta build, ver BACKLOG).
 
 ## O que passou sem problemas
