@@ -4,7 +4,7 @@ import { FitAddon } from '@xterm/addon-fit'
 import { WebglAddon } from '@xterm/addon-webgl'
 import { Unicode11Addon } from '@xterm/addon-unicode11'
 
-export function Terminal({ nodeId }: { nodeId: string }) {
+export function Terminal({ nodeId, cwd }: { nodeId: string; cwd?: string }) {
   const hostRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function Terminal({ nodeId }: { nodeId: string }) {
     const offExit = pty.onExit((e) => e.nodeId === nodeId && term.write('\r\n[processo encerrado]\r\n'))
     const input = term.onData((data) => pty.write(nodeId, data))
     const resize = term.onResize(({ cols, rows }) => pty.resize(nodeId, cols, rows))
-    pty.spawn({ nodeId, cols: term.cols, rows: term.rows }).catch((err: unknown) => {
+    pty.spawn({ nodeId, cols: term.cols, rows: term.rows, cwd }).catch((err: unknown) => {
       term.write(`\r\n[erro ao abrir o terminal: ${err instanceof Error ? err.message : String(err)}]\r\n`)
     })
     term.focus()
@@ -102,6 +102,8 @@ export function Terminal({ nodeId }: { nodeId: string }) {
       pty.kill(nodeId)
       term.dispose()
     }
+    // cwd só vale na abertura; mudar a prop não reabre o terminal.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [nodeId])
 
   // nodrag: o mouse seleciona texto; nowheel: a rolagem não dá zoom; nokey: teclas não viram atalho do quadro.

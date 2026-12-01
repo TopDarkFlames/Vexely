@@ -4,6 +4,7 @@ import { realpathSync, statSync } from 'node:fs'
 import os from 'node:os'
 import * as pty from 'node-pty'
 import { IPC, type PtySpawnOptions } from '../shared/ipc'
+import { flushBoard, loadBoard, saveBoard } from './boardStore'
 
 // shortcut: um pty por nó, sem envio em lotes; o PtyManager da tarefa 2 substitui isto.
 const ptys = new Map<string, { p: pty.IPty; owner: WebContents }>()
@@ -131,6 +132,9 @@ ipcMain.on(IPC.ptyKill, (e, nodeId: unknown) => {
   }
 })
 
+ipcMain.handle(IPC.boardLoad, () => loadBoard())
+ipcMain.on(IPC.boardSave, (_e, state: unknown) => saveBoard(state))
+
 function createWindow(): void {
   const win = new BrowserWindow({
     width: 1200,
@@ -159,5 +163,5 @@ app.on('window-all-closed', () => {
     }
   }
   ptys.clear()
-  app.quit()
+  void flushBoard().then(() => app.quit())
 })

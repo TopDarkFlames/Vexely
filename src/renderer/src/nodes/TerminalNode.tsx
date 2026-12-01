@@ -1,9 +1,9 @@
 import { NodeResizer, useReactFlow, type Node, type NodeProps } from '@xyflow/react'
 import { Terminal } from '../Terminal'
 
-export type TerminalNodeType = Node<Record<string, unknown>, 'terminal'>
+export type TerminalNodeType = Node<{ cwd?: string; cli?: string }, 'terminal'>
 
-export function TerminalNode({ id, selected }: NodeProps<TerminalNodeType>) {
+export function TerminalNode({ id, selected, data }: NodeProps<TerminalNodeType>) {
   const { deleteElements } = useReactFlow()
   return (
     <div className="board-node">
@@ -15,7 +15,7 @@ export function TerminalNode({ id, selected }: NodeProps<TerminalNodeType>) {
           ×
         </button>
       </div>
-      <Terminal nodeId={id} />
+      <Terminal nodeId={id} cwd={data.cwd} />
     </div>
   )
 }

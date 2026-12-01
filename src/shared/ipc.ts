@@ -7,7 +7,9 @@ export const IPC = {
   ptyResize: 'pty:resize',
   ptyKill: 'pty:kill',
   ptyData: 'pty:data',
-  ptyExit: 'pty:exit'
+  ptyExit: 'pty:exit',
+  boardLoad: 'board:load',
+  boardSave: 'board:save'
 } as const
 
 export interface PtySpawnOptions {
@@ -27,6 +29,23 @@ export interface PtyExitEvent {
   exitCode: number
 }
 
+// Quadro salvo em JSON (versão 1). cwd e cli são dados do nó; o resto é posição, tamanho e viewport.
+export interface BoardNodeState {
+  id: string
+  x: number
+  y: number
+  width: number
+  height: number
+  cwd?: string
+  cli?: string
+}
+
+export interface BoardState {
+  version: 1
+  nodes: BoardNodeState[]
+  viewport: { x: number; y: number; zoom: number }
+}
+
 // API exposta em window.vexely pelo preload.
 export interface VexelyApi {
   pty: {
@@ -36,5 +55,9 @@ export interface VexelyApi {
     kill(nodeId: string): void
     onData(cb: (e: PtyDataEvent) => void): () => void
     onExit(cb: (e: PtyExitEvent) => void): () => void
+  }
+  board: {
+    load(): Promise<BoardState | null>
+    save(state: BoardState): void
   }
 }
