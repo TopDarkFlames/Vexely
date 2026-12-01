@@ -38,10 +38,30 @@ Fonte: `docs/PLANO.md` (seção 6, ordem do MVP), com o ajuste aprovado pelo usu
 - [ ] **6. Notas e kanban**
   - Nó `NoteNode` e nó `KanbanNode` (kanban com `dnd-kit`).
 
+## Plataformas (depois da build 6)
+
+Objetivo: o Vexely roda em Windows, Linux e macOS, não só no PC de desenvolvimento. A ordem das builds 1 a 6 não muda.
+
+- [ ] **7. Empacotamento e distribuição**
+  - electron-builder para gerar instaladores de Windows, Linux e macOS.
+  - Decidir o canal de distribuição (GitHub Releases é o padrão proposto).
+  - Assinatura de macOS (conta Apple Developer) e aviso do SmartScreen no Windows, conforme `docs/PLANO.md`.
+- [ ] **8. Testes em Windows e macOS**
+  - Rodar os testes Electron também em Windows e macOS, não só no Linux.
+  - Hoje os testes usam `SHELL=/bin/sh` e caminhos de Linux.
+- [ ] **9. Shell padrão e caminhos por sistema**
+  - Revisar `defaultShell` (Windows usa `COMSPEC`/`powershell`, macOS usa `zsh` por padrão).
+  - Revisar `safeCwd` e `os.homedir()` para caminhos com barra invertida e unidades diferentes no Windows.
+- [ ] **10. Recompilação do node-pty por plataforma**
+  - `@electron/rebuild` e o script `postinstall` precisam funcionar em cada sistema.
+  - Confirmar que o `node-pty` compila no Windows e no macOS com a versão atual do Electron.
+- [ ] **11. CI no GitHub Actions**
+  - Rodar os testes em `ubuntu-latest`, `windows-latest` e `macos-latest` a cada push na branch de build.
+  - Gerar artefatos de instalador como parte da CI, depois do item 7.
+
 ## Fora do MVP
 
 - Voz com whisper.cpp.
-- Empacotamento e distribuição (electron-builder, electron-updater, GitHub Actions).
 
 ## Pendências do plano
 
